@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Order, HPP & Keuangan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    .tab-active { background-color: #2563eb; color: #ffffff; }
+    .tab-inactive { color: #334155; }
+    .tab-inactive:hover { background-color: #f1f5f9; }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+  <!-- Sidebar Navigasi -->
+  <aside class="no-print w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex-shrink-0">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between md:block">
+      <div>
+        <h1 class="text-lg font-bold text-blue-600">Order & HPP Pro</h1>
+        <p class="text-xs text-slate-500">Offline-First (LocalStorage)</p>
+      </div>
+      <button onclick="toggleMobileMenu()" class="md:hidden text-sm px-3 py-1 border rounded-lg text-slate-600">Menu</button>
+    </div>
+    <nav id="nav-menu" class="hidden md:flex flex-col p-3 gap-1">
+      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-active text-left px-3 py-2.5 rounded-lg text-sm font-medium transition">📊 Dashboard</button>
+      <button onclick="switchTab('orders')" id="btn-orders" class="tab-inactive text-left px-3 py-2.5 rounded-lg text-sm font-medium transition">🧾 Pencatatan Order</button>
+      <button onclick="switchTab('hpp')" id="btn-hpp" class="tab-inactive text-left px-3 py-2.5 rounded-lg text-sm font-medium transition">🧮 Kalkulator HPP</button>
+      <button onclick="switchTab('finance')" id="btn-finance" class="tab-inactive text-left px-3 py-2.5 rounded-lg text-sm font-medium transition">💰 Laporan Keuangan</button>
+      <button onclick="switchTab('backup')" id="btn-backup" class="tab-inactive text-left px-3 py-2.5 rounded-lg text-sm font-medium transition">⚙️ Backup & Data</button>
+    </nav>
+  </aside>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 p-4 md:p-6 overflow-x-hidden">
+
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-bold">Dashboard Ringkasan</h2>
+        <span id="current-date" class="text-xs text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Total Omzet Order</p>
+          <p id="dash-omzet" class="text-xl font-bold text-slate-800 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Total Pemasukan Kas</p>
+          <p id="dash-income" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Total Pengeluaran Kas</p>
+          <p id="dash-expense" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500">Saldo Kas Bersih</p>
+          <p id="dash-balance" class="text-xl font-bold text-blue-600 mt-1">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-sm mb-3">Order Terbaru</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Invoice</th>
+                <th class="p-2.5">Pelanggan</th>
+                <th class="p-2.5">Produk</th>
+                <th class="p-2.5">Total</th>
+                <th class="p-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody id="dash-recent-orders" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PENCATATAN ORDER -->
+    <section id="tab-orders" class="hidden space-y-6">
+      <h2 class="text-xl font-bold">Pencatatan Order</h2>
+
+      <form id="order-form" class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+        <input type="hidden" id="order-edit-id" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
+          <input type="date" id="order-date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Pelanggan</label>
+          <input type="text" id="order-customer" required placeholder="Cth: Budi Santoso" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">No. WhatsApp</label>
+          <input type="text" id="order-phone" placeholder="0812..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Kategori / Produk</label>
+          <select id="order-category" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option>Kaos</option>
+            <option>Kaos Polo</option>
+            <option>PDH</option>
+            <option>PDL</option>
+            <option>Bendera</option>
+            <option>Umbul-umbul</option>
+            <option>Banner / Percetakan</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Detail Spesifikasi / Ukuran (Misal: L:5, XL:3, XXL:2)</label>
+          <input type="text" id="order-detail" placeholder="Bahan, warna, sablon/bordir, rincian ukuran" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah (Qty)</label>
+          <input type="number" id="order-qty" min="1" value="1" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Harga Satuan (Rp)</label>
+          <input type="number" id="order-price" min="0" value="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Biaya Tambahan / Jumbo (Rp)</label>
+          <input type="number" id="order-extra" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Sudah Dibayar / DP (Rp)</label>
+          <input type="number" id="order-paid" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Status Produksi</label>
+          <select id="order-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option>Antrean</option>
+            <option>Proses Produksi</option>
+            <option>Finishing</option>
+            <option>Selesai</option>
+            <option>Diambil</option>
+          </select>
+        </div>
+        <div class="flex items-end gap-2">
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm">Simpan Order</button>
+          <button type="button" onclick="resetOrderForm()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm hover:bg-slate-50">Reset</button>
+        </div>
+        <div class="md:col-span-3 flex items-center gap-2 text-xs text-slate-600">
+          <input type="checkbox" id="order-sync-cash" checked />
+          <label for="order-sync-cash">Catat otomatis DP / Pembayaran baru ke Buku Kas (Laporan Keuangan)</label>
+        </div>
+      </form>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="font-semibold text-sm">Daftar Order</h3>
+          <input type="text" id="order-search" oninput="renderOrders()" placeholder="Cari pelanggan / invoice..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Invoice</th>
+                <th class="p-2.5">Pelanggan</th>
+                <th class="p-2.5">Produk & Detail</th>
+                <th class="p-2.5">Total</th>
+                <th class="p-2.5">Sisa Bayar</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KALKULATOR HPP -->
+    <section id="tab-hpp" class="hidden space-y-6">
+      <h2 class="text-xl font-bold">Kalkulator HPP (Harga Pokok Produksi)</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form id="hpp-form" class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nama Produk / Batch</label>
+              <input type="text" id="hpp-name" required placeholder="Cth: Kaos Combed 30s Sablon" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Produksi (Pcs)</label>
+              <input type="number" id="hpp-qty" min="1" value="10" required oninput="calcHPP()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="border-t pt-3 space-y-3">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Komponen Biaya Total (Per Batch)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Bahan Baku Utama (Rp)</label>
+                <input type="number" id="hpp-material" min="0" value="0" oninput="calcHPP()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Sablon / Bordir / Cetak (Rp)</label>
+                <input type="number" id="hpp-print" min="0" value="0" oninput="calcHPP()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Tenaga Kerja / Jahit / Potong (Rp)</label>
+                <input type="number" id="hpp-labor" min="0" value="0" oninput="calcHPP()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Overhead, Listrik & Kemasan (Rp)</label>
+                <input type="number" id="hpp-overhead" min="0" value="0" oninput="calcHPP()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t pt-3">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Target Margin Keuntungan (%)</label>
+            <input type="number" id="hpp-margin" min="0" max="500" value="30" oninput="calcHPP()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 space-y-1 text-sm">
+            <div class="flex justify-between"><span>Total Biaya Produksi:</span> <strong id="res-hpp-total">Rp 0</strong></div>
+            <div class="flex justify-between"><span>HPP per Pcs:</span> <strong id="res-hpp-unit">Rp 0</strong></div>
+            <div class="flex justify-between text-blue-700"><span>Saran Harga Jual / Pcs:</span> <strong id="res-hpp-sell">Rp 0</strong></div>
+            <div class="flex justify-between text-emerald-700"><span>Estimasi Laba / Pcs:</span> <strong id="res-hpp-profit">Rp 0</strong></div>
+          </div>
+
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm">Simpan ke Riwayat HPP</button>
+        </form>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-semibold text-sm">Riwayat Perhitungan HPP</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="p-2">Produk</th>
+                  <th class="p-2">Qty</th>
+                  <th class="p-2">HPP/pcs</th>
+                  <th class="p-2">Harga Jual</th>
+                  <th class="p-2"></th>
+                </tr>
+              </thead>
+              <tbody id="hpp-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LAPORAN KEUANGAN -->
+    <section id="tab-finance" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-bold">Laporan Keuangan & Buku Kas</h2>
+        <div class="flex gap-2">
+          <input type="month" id="fin-filter-month" onchange="renderFinance()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+          <button onclick="exportFinanceCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm">Export CSV</button>
+        </div>
+      </div>
+
+      <form id="finance-form" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
+          <input type="date" id="fin-date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Jenis</label>
+          <select id="fin-type" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Kategori</label>
+          <input type="text" id="fin-category" required placeholder="Belanja bahan / Operasional" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
+          <input type="number" id="fin-amount" min="1" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm">Tambah Transaksi</button>
+        </div>
+        <div class="md:col-span-5">
+          <input type="text" id="fin-note" placeholder="Keterangan tambahan (opsional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </form>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <p class="text-xs text-slate-500">Total Pemasukan (Filter)</p>
+          <p id="fin-total-in" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <p class="text-xs text-slate-500">Total Pengeluaran (Filter)</p>
+          <p id="fin-total-out" class="text-lg font-bold text-rose-600 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <p class="text-xs text-slate-500">Arus Kas Bersih (Filter)</p>
+          <p id="fin-total-net" class="text-lg font-bold text-blue-600 mt-1">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Tanggal</th>
+                <th class="p-2.5">Jenis</th>
+                <th class="p-2.5">Kategori</th>
+                <th class="p-2.5">Keterangan</th>
+                <th class="p-2.5">Nominal</th>
+                <th class="p-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="finance-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BACKUP & DATA -->
+    <section id="tab-backup" class="hidden space-y-6">
+      <h2 class="text-xl font-bold">Backup & Restore Data</h2>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4 max-w-xl">
+        <p class="text-sm text-slate-600">Karena data disimpan di <strong>LocalStorage browser</strong>, lakukan backup secara berkala ke file JSON agar data aman atau jika ingin dipindahkan ke perangkat lain.</p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="exportAllJSON()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Download Backup (.json)</button>
+          <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-lg text-sm font-medium border border-slate-300">
+            Restore Data (.json)
+            <input type="file" accept=".json" onchange="importAllJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="border-t pt-4">
+          <button onclick="clearAllData()" class="text-rose-600 hover:underline text-sm font-medium">Hapus Semua Data Permanen</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const KEY_ORDERS = 'app_orders_v1';
+    const KEY_HPP = 'app_hpp_v1';
+    const KEY_FINANCE = 'app_finance_v1';
+
+    let orders = JSON.parse(localStorage.getItem(KEY_ORDERS)) || [];
+    let hppList = JSON.parse(localStorage.getItem(KEY_HPP)) || [];
+    let finances = JSON.parse(localStorage.getItem(KEY_FINANCE)) || [];
+
+    const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    const todayISO = () => new Date().toISOString().split('T')[0];
+
+    function saveData() {
+      localStorage.setItem(KEY_ORDERS, JSON.stringify(orders));
+      localStorage.setItem(KEY_HPP, JSON.stringify(hppList));
+      localStorage.setItem(KEY_FINANCE, JSON.stringify(finances));
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('nav-menu').classList.toggle('hidden');
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'orders', 'hpp', 'finance', 'backup'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('btn-' + t);
+        btn.className = (t === tab ? 'tab-active' : 'tab-inactive') + ' text-left px-3 py-2.5 rounded-lg text-sm font-medium transition';
+      });
+      if (window.innerWidth < 768) {
+        document.getElementById('nav-menu').classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    // --- ORDER ---
+    function generateInvoice() {
+      const num = String(orders.length + 1).padStart(3, '0');
+      const d = todayISO().replace(/-/g, '').slice(2);
+      return `INV-${d}-${num}`;
+    }
+
+    document.getElementById('order-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('order-edit-id').value;
+      const qty = Number(document.getElementById('order-qty').value);
+      const price = Number(document.getElementById('order-price').value);
+      const extra = Number(document.getElementById('order-extra').value) || 0;
+      const paid = Number(document.getElementById('order-paid').value) || 0;
+      const total = (qty * price) + extra;
+
+      const data = {
+        id: editId || Date.now().toString(),
+        invoice: editId ? (orders.find(o => o.id === editId)?.invoice || generateInvoice()) : generateInvoice(),
+        date: document.getElementById('order-date').value,
+        customer: document.getElementById('order-customer').value.trim(),
+        phone: document.getElementById('order-phone').value.trim(),
+        category: document.getElementById('order-category').value,
+        detail: document.getElementById('order-detail').value.trim(),
+        qty, price, extra, total, paid,
+        status: document.getElementById('order-status').value
+      };
+
+      let diffPaid = paid;
+      if (editId) {
+        const idx = orders.findIndex(o => o.id === editId);
+        diffPaid = paid - (orders[idx].paid || 0);
+        orders[idx] = data;
+      } else {
+        orders.unshift(data);
+      }
+
+      if (document.getElementById('order-sync-cash').checked && diffPaid > 0) {
+        finances.unshift({
+          id: Date.now().toString() + '_c',
+          date: data.date,
+          type: 'Pemasukan',
+          category: 'Pembayaran Order',
+          note: `${data.invoice} - ${data.customer} (${data.category})`,
+          amount: diffPaid
+        });
+      }
+
+      saveData();
+      resetOrderForm();
+      renderAll();
+    });
+
+    function resetOrderForm() {
+      document.getElementById('order-form').reset();
+      document.getElementById('order-edit-id').value = '';
+      document.getElementById('order-date').value = todayISO();
+    }
+
+    function editOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('order-edit-id').value = o.id;
+      document.getElementById('order-date').value = o.date;
+      document.getElementById('order-customer').value = o.customer;
+      document.getElementById('order-phone').value = o.phone;
+      document.getElementById('order-category').value = o.category;
+      document.getElementById('order-detail').value = o.detail;
+      document.getElementById('order-qty').value = o.qty;
+      document.getElementById('order-price').value = o.price;
+      document.getElementById('order-extra').value = o.extra;
+      document.getElementById('order-paid').value = o.paid;
+      document.getElementById('order-status').value = o.status;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('Hapus order ini?')) return;
+      orders = orders.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function copyWA(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const sisa = Math.max(0, o.total - o.paid);
+      const text = [
+        `*NOTA ORDER - ${o.invoice}*`,
+        `Tanggal: ${o.date}`,
+        `Pelanggan: ${o.customer}`,
+        `Produk: ${o.category} (${o.qty} pcs)`,
+        o.detail ? `Detail: ${o.detail}` : null,
+        `----------------------`,
+        `Total: ${fmtRp(o.total)}`,
+        `Dibayar/DP: ${fmtRp(o.paid)}`,
+        `Sisa Bayar: ${fmtRp(sisa)}`,
+        `Status: ${o.status}`,
+        `Terima kasih atas pesanannya!`
+      ].filter(Boolean).join('\n');
+      navigator.clipboard.writeText(text).then(() => alert('Nota WhatsApp berhasil disalin!'));
+    }
+
+    function renderOrders() {
+      const q = document.getElementById('order-search').value.toLowerCase();
+      const filtered = orders.filter(o =>
+        o.customer.toLowerCase().includes(q) ||
+        o.invoice.toLowerCase().includes(q) ||
+        o.category.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('orders-tbody');
+      tbody.innerHTML = filtered.length ? filtered.map(o => {
+        const sisa = Math.max(0, o.total - o.paid);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-medium whitespace-nowrap">${o.invoice}<div class="text-xs text-slate-400">${o.date}</div></td>
+            <td class="p-2.5">${o.customer}<div class="text-xs text-slate-400">${o.phone || '-'}</div></td>
+            <td class="p-2.5"><strong>${o.category}</strong> (${o.qty}x)<div class="text-xs text-slate-500">${o.detail || '-'}</div></td>
+            <td class="p-2.5 whitespace-nowrap">${fmtRp(o.total)}</td>
+            <td class="p-2.5 whitespace-nowrap ${sisa > 0 ? 'text-rose-600 font-medium' : 'text-emerald-600'}">${sisa > 0 ? fmtRp(sisa) : 'Lunas'}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100">${o.status}</span></td>
+            <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+              <button onclick="copyWA('${o.id}')" class="text-emerald-600 hover:underline text-xs">WA</button>
+              <button onclick="editOrder('${o.id}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+              <button onclick="deleteOrder('${o.id}')" class="text-rose-600 hover:underline text-xs">Hapus</button>
+            </td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="7" class="p-4 text-center text-slate-400 text-sm">Belum ada order.</td></tr>`;
+    }
+
+    // --- HPP ---
+    function calcHPP() {
+      const qty = Math.max(1, Number(document.getElementById('hpp-qty').value) || 1);
+      const total = (Number(document.getElementById('hpp-material').value) || 0)
+                  + (Number(document.getElementById('hpp-print').value) || 0)
+                  + (Number(document.getElementById('hpp-labor').value) || 0)
+                  + (Number(document.getElementById('hpp-overhead').value) || 0);
+      const margin = Number(document.getElementById('hpp-margin').value) || 0;
+      const unit = Math.round(total / qty);
+      const sell = Math.round(unit * (1 + margin / 100));
+      const profit = sell - unit;
+
+      document.getElementById('res-hpp-total').textContent = fmtRp(total);
+      document.getElementById('res-hpp-unit').textContent = fmtRp(unit);
+      document.getElementById('res-hpp-sell').textContent = fmtRp(sell);
+      document.getElementById('res-hpp-profit').textContent = fmtRp(profit);
+      return { qty, total, unit, sell, margin };
+    }
+
+    document.getElementById('hpp-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const c = calcHPP();
+      hppList.unshift({
+        id: Date.now().toString(),
+        name: document.getElementById('hpp-name').value.trim(),
+        qty: c.qty,
+        total: c.total,
+        unit: c.unit,
+        sell: c.sell,
+        margin: c.margin
+      });
+      saveData();
+      document.getElementById('hpp-form').reset();
+      document.getElementById('hpp-qty').value = 10;
+      document.getElementById('hpp-margin').value = 30;
+      calcHPP();
+      renderHPP();
+    });
+
+    function deleteHPP(id) {
+      hppList = hppList.filter(x => x.id !== id);
+      saveData();
+      renderHPP();
+    }
+
+    function renderHPP() {
+      const tbody = document.getElementById('hpp-tbody');
+      tbody.innerHTML = hppList.length ? hppList.map(h => `
+        <tr>
+          <td class="p-2 font-medium">${h.name}<div class="text-xs text-slate-400">Margin ${h.margin}%</div></td>
+          <td class="p-2">${h.qty}</td>
+          <td class="p-2">${fmtRp(h.unit)}</td>
+          <td class="p-2 text-blue-600 font-medium">${fmtRp(h.sell)}</td>
+          <td class="p-2 text-right"><button onclick="deleteHPP('${h.id}')" class="text-rose-600 text-xs hover:underline">Hapus</button></td>
+        </tr>`).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-sm">Belum ada riwayat HPP.</td></tr>`;
+    }
+
+    // --- KEUANGAN ---
+    document.getElementById('finance-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      finances.unshift({
+        id: Date.now().toString(),
+        date: document.getElementById('fin-date').value,
+        type: document.getElementById('fin-type').value,
+        category: document.getElementById('fin-category').value.trim(),
+        note: document.getElementById('fin-note').value.trim(),
+        amount: Number(document.getElementById('fin-amount').value)
+      });
+      saveData();
+      document.getElementById('finance-form').reset();
+      document.getElementById('fin-date').value = todayISO();
+      renderAll();
+    });
+
+    function deleteFinance(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      finances = finances.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function renderFinance() {
+      const month = document.getElementById('fin-filter-month').value;
+      const filtered = month ? finances.filter(f => f.date.startsWith(month)) : finances;
+      let totalIn = 0, totalOut = 0;
+      filtered.forEach(f => {
+        if (f.type === 'Pemasukan') totalIn += f.amount;
+        else totalOut += f.amount;
+      });
+      document.getElementById('fin-total-in').textContent = fmtRp(totalIn);
+      document.getElementById('fin-total-out').textContent = fmtRp(totalOut);
+      document.getElementById('fin-total-net').textContent = fmtRp(totalIn - totalOut);
+
+      const tbody = document.getElementById('finance-tbody');
+      tbody.innerHTML = filtered.length ? filtered.map(f => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 whitespace-nowrap">${f.date}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs ${f.type === 'Pemasukan' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${f.type}</span></td>
+          <td class="p-2.5 font-medium">${f.category}</td>
+          <td class="p-2.5 text-slate-500">${f.note || '-'}</td>
+          <td class="p-2.5 font-medium whitespace-nowrap ${f.type === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'}">${fmtRp(f.amount)}</td>
+          <td class="p-2.5 text-right"><button onclick="deleteFinance('${f.id}')" class="text-rose-600 hover:underline text-xs">Hapus</button></td>
+        </tr>`).join('') : `<tr><td colspan="6" class="p-4 text-center text-slate-400 text-sm">Belum ada transaksi.</td></tr>`;
+    }
+
+    function exportFinanceCSV() {
+      const rows = [['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal']];
+      finances.forEach(f => rows.push([f.date, f.type, f.category, `"${(f.note || '').replace(/"/g, '""')}"`, f.amount]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `laporan-keuangan-${todayISO()}.csv`;
+      a.click();
+    }
+
+    // --- DASHBOARD ---
+    function renderDashboard() {
+      const omzet = orders.reduce((s, o) => s + (o.total || 0), 0);
+      const totalIn = finances.filter(f => f.type === 'Pemasukan').reduce((s, f) => s + f.amount, 0);
+      const totalOut = finances.filter(f => f.type === 'Pengeluaran').reduce((s, f) => s + f.amount, 0);
+
+      document.getElementById('dash-omzet').textContent = fmtRp(omzet);
+      document.getElementById('dash-income').textContent = fmtRp(totalIn);
+      document.getElementById('dash-expense').textContent = fmtRp(totalOut);
+      document.getElementById('dash-balance').textContent = fmtRp(totalIn - totalOut);
+
+      const recent = orders.slice(0, 5);
+      document.getElementById('dash-recent-orders').innerHTML = recent.length ? recent.map(o => `
+        <tr>
+          <td class="p-2.5 font-medium">${o.invoice}</td>
+          <td class="p-2.5">${o.customer}</td>
+          <td class="p-2.5">${o.category} (${o.qty}x)</td>
+          <td class="p-2.5">${fmtRp(o.total)}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100">${o.status}</span></td>
+        </tr>`).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-sm">Belum ada order.</td></tr>`;
+    }
+
+    // --- BACKUP ---
+    function exportAllJSON() {
+      const payload = { orders, hppList, finances, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-order-hpp-${todayISO()}.json`;
+      a.click();
+    }
+
+    function importAllJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.orders) orders = data.orders;
+          if (data.hppList) hppList = data.hppList;
+          if (data.finances) finances = data.finances;
+          saveData();
+          renderAll();
+          alert('Data berhasil di-restore!');
+        } catch {
+          alert('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (!confirm('Yakin hapus SEMUA data order, HPP, dan keuangan?')) return;
+      orders = []; hppList = []; finances = [];
+      saveData();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderOrders();
+      renderHPP();
+      renderFinance();
+    }
+
+    // Init
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('order-date').value = todayISO();
+    document.getElementById('fin-date').value = todayISO();
+    calcHPP();
+    renderAll();
+  </script>
+</body>
+</html>
