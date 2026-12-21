@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manajemen Order, HPP & Keuangan</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
     .tab-active { background-color: #2563eb; color: #ffffff; }
@@ -442,11 +443,14 @@
   <!-- MODAL PREVIEW OUTPUT (NOTA / INVOICE / SPK) -->
   <div id="doc-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="no-print flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
         <h3 id="doc-modal-title" class="font-bold text-slate-800 text-sm">Preview Dokumen</h3>
-        <div class="flex items-center gap-2">
-          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium">🖨️ Cetak / PDF</button>
-          <button onclick="closeDocModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-2">&times;</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="copyDocWAText()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">📋 Copy Teks WA</button>
+          <button onclick="copyDocPNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">🖼️ Copy PNG</button>
+          <button onclick="downloadDocPNG()" class="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">⬇️ Download PNG</button>
+          <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">🖨️ Cetak / PDF</button>
+          <button onclick="closeDocModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1.5">&times;</button>
         </div>
       </div>
       <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-100 flex justify-center">
@@ -530,6 +534,7 @@
     let hppList = JSON.parse(localStorage.getItem(KEY_HPP)) || [];
     let finances = JSON.parse(localStorage.getItem(KEY_FINANCE)) || [];
     let currentDesignData = '';
+    let activeDocMeta = { id: null, type: null, invoice: 'dokumen' };
 
     const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const todayISO = () => new Date().toISOString().split('T')[0];
@@ -808,6 +813,8 @@
     function openDoc(id, type) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
+      activeDocMeta = { id: o.id, type, invoice: o.invoice };
+
       const sisa = Math.max(0, o.total - o.paid);
       const area = document.getElementById('print-area');
       const title = document.getElementById('doc-modal-title');
@@ -947,6 +954,79 @@
       }
 
       document.getElementById('doc-modal').classList.remove('hidden');
+    }
+
+    // --- FITUR COPY TEKS WA, COPY PNG, & DOWNLOAD PNG ---
+    function copyDocWAText() {
+      const o = orders.find(x => x.id === activeDocMeta.id);
+      if (!o) return;
+      const sisa = Math.max(0, o.total - o.paid);
+      const lines = [
+        `*${activeDocMeta.type.toUpperCase()} - ${o.invoice}*`,
+        `Tanggal: ${o.date}`,
+        `Pelanggan: ${o.customer}`,
+        `Produk: ${o.category} (${o.qty} pcs)`,
+        `Rekap Size: ${formatSizeBreakdownText(o)}`
+      ];
+      if (o.detail) lines.push(`Catatan: ${o.detail}`);
+      if (activeDocMeta.type !== 'spk') {
+        lines.push(`----------------------`);
+        if (o.sizes?.sxl?.qty > 0) lines.push(`S-XL: ${o.sizes.sxl.qty} x ${fmtRp(o.sizes.sxl.price)} = ${fmtRp(o.sizes.sxl.qty * o.sizes.sxl.price)}`);
+        if (o.sizes?.xxl?.qty > 0) lines.push(`XXL: ${o.sizes.xxl.qty} x ${fmtRp(o.sizes.xxl.price)} = ${fmtRp(o.sizes.xxl.qty * o.sizes.xxl.price)}`);
+        if (o.sizes?.x3l?.qty > 0) lines.push(`3XL: ${o.sizes.x3l.qty} x ${fmtRp(o.sizes.x3l.price)} = ${fmtRp(o.sizes.x3l.qty * o.sizes.x3l.price)}`);
+        if (o.sizes?.x4l?.qty > 0) lines.push(`4XL: ${o.sizes.x4l.qty} x ${fmtRp(o.sizes.x4l.price)} = ${fmtRp(o.sizes.x4l.qty * o.sizes.x4l.price)}`);
+        if (o.extra > 0) lines.push(`Tambahan: ${fmtRp(o.extra)}`);
+        lines.push(`----------------------`);
+        lines.push(`*Total: ${fmtRp(o.total)}*`);
+        lines.push(`Dibayar/DP: ${fmtRp(o.paid)}`);
+        lines.push(`Sisa Bayar: ${sisa > 0 ? fmtRp(sisa) : 'LUNAS'}`);
+      }
+      lines.push(`Status: ${o.status}`);
+      lines.push(`Terima kasih atas pesanannya!`);
+
+      navigator.clipboard.writeText(lines.join('\n'))
+        .then(() => alert('Teks nota WhatsApp berhasil disalin!'))
+        .catch(() => alert('Gagal menyalin teks. Coba salin manual.'));
+    }
+
+    async function renderDocCanvas() {
+      const area = document.getElementById('print-area');
+      if (typeof html2canvas === 'undefined') {
+        alert('Library pembuat PNG belum termuat. Pastikan terhubung internet lalu refresh.');
+        return null;
+      }
+      return await html2canvas(area, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true
+      });
+    }
+
+    async function downloadDocPNG() {
+      const canvas = await renderDocCanvas();
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = `${activeDocMeta.type || 'nota'}-${activeDocMeta.invoice}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function copyDocPNG() {
+      const canvas = await renderDocCanvas();
+      if (!canvas) return;
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        alert('Browser ini belum mendukung copy gambar langsung. Silakan gunakan tombol Download PNG.');
+        return;
+      }
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          alert('Gambar PNG berhasil disalin! Tinggal paste (Ctrl+V) di chat WhatsApp.');
+        } catch (err) {
+          alert('Gagal menyalin gambar ke clipboard. Gunakan tombol Download PNG saja.');
+        }
+      }, 'image/png');
     }
 
     function closeDocModal() {
