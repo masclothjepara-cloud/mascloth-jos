@@ -148,42 +148,87 @@
           </div>
         </div>
 
-        <!-- Rincian Jumlah & Harga Per Ukuran -->
-        <div class="border-t pt-4 space-y-3">
-          <p class="text-xs font-semibold text-slate-500 uppercase">Rincian Jumlah Per Size (Untuk SPK & Nota)</p>
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-slate-700 mb-1">S</label>
-              <input type="number" id="qty-s" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+        <!-- Rincian Jumlah Per Size (Lengan Pendek & Lengan Panjang) -->
+        <div class="border-t pt-4 space-y-4">
+          <!-- Lengan Pendek -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <p class="text-xs font-semibold text-slate-600 uppercase">1. Jumlah Lengan Pendek / Reguler (Per Size)</p>
+              <span id="badge-short-total" class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">0 pcs</span>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-slate-700 mb-1">M</label>
-              <input type="number" id="qty-m" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-slate-700 mb-1">L</label>
-              <input type="number" id="qty-l" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-slate-700 mb-1">XL</label>
-              <input type="number" id="qty-xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
-            </div>
-            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-amber-800 mb-1">XXL</label>
-              <input type="number" id="qty-xxl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-amber-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
-            </div>
-            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-amber-800 mb-1">3XL</label>
-              <input type="number" id="qty-3xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-amber-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
-            </div>
-            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
-              <label class="block text-xs font-bold text-amber-800 mb-1">4XL</label>
-              <input type="number" id="qty-4xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-amber-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-slate-700 mb-1">S</label>
+                <input type="number" id="qty-s" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-slate-700 mb-1">M</label>
+                <input type="number" id="qty-m" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-slate-700 mb-1">L</label>
+                <input type="number" id="qty-l" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-slate-700 mb-1">XL</label>
+                <input type="number" id="qty-xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-slate-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-amber-800 mb-1">XXL</label>
+                <input type="number" id="qty-xxl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-amber-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-amber-800 mb-1">3XL</label>
+                <input type="number" id="qty-3xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-amber-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-amber-800 mb-1">4XL</label>
+                <input type="number" id="qty-4xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-amber-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
             </div>
           </div>
 
-          <p class="text-xs font-semibold text-slate-500 uppercase pt-2">Harga Satuan Per Kelompok Ukuran</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Lengan Panjang -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <p class="text-xs font-semibold text-indigo-700 uppercase">2. Jumlah Lengan Panjang (Per Size)</p>
+              <span id="badge-long-total" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">0 pcs</span>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              <div class="bg-indigo-50/60 border border-indigo-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-indigo-900 mb-1">S</label>
+                <input type="number" id="lqty-s" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-indigo-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-indigo-50/60 border border-indigo-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-indigo-900 mb-1">M</label>
+                <input type="number" id="lqty-m" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-indigo-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-indigo-50/60 border border-indigo-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-indigo-900 mb-1">L</label>
+                <input type="number" id="lqty-l" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-indigo-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-indigo-50/60 border border-indigo-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-indigo-900 mb-1">XL</label>
+                <input type="number" id="lqty-xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-indigo-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-purple-900 mb-1">XXL</label>
+                <input type="number" id="lqty-xxl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-purple-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-purple-900 mb-1">3XL</label>
+                <input type="number" id="lqty-3xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-purple-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 text-center">
+                <label class="block text-xs font-bold text-purple-900 mb-1">4XL</label>
+                <input type="number" id="lqty-4xl" min="0" value="0" oninput="calcOrderTotal()" class="w-full border border-purple-300 rounded px-1.5 py-1 text-sm text-center bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Harga Satuan -->
+          <p class="text-xs font-semibold text-slate-500 uppercase pt-1">Harga Satuan (Gabungan Pendek + Panjang) & Tambahan Lengan Panjang</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
               <div class="flex justify-between text-xs font-bold text-slate-700"><span>Harga S – XL</span> <span id="badge-sxl" class="text-blue-600">0 pcs</span></div>
               <input type="number" id="price-sxl" min="0" value="0" oninput="calcOrderTotal()" placeholder="Harga/pcs" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm bg-white" />
@@ -203,6 +248,11 @@
               <div class="flex justify-between text-xs font-bold text-slate-700"><span>Harga 4XL</span> <span id="badge-4xl" class="text-blue-600">0 pcs</span></div>
               <input type="number" id="price-4xl" min="0" value="0" oninput="calcOrderTotal()" placeholder="Harga/pcs" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm bg-white" />
               <div class="text-[11px] text-right text-slate-500">Subtotal: <strong id="sub-4xl" class="text-slate-700">Rp 0</strong></div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold text-indigo-900"><span>+Lengan Panjang</span> <span id="badge-long-fee" class="text-indigo-700">0 pcs</span></div>
+              <input type="number" id="price-long-addon" min="0" value="0" oninput="calcOrderTotal()" placeholder="+Biaya/pcs" class="w-full border border-indigo-300 rounded-md px-2.5 py-1.5 text-sm bg-white" />
+              <div class="text-[11px] text-right text-indigo-700">Subtotal: <strong id="sub-long-addon">Rp 0</strong></div>
             </div>
           </div>
         </div>
@@ -614,6 +664,7 @@
     }
 
     function calcOrderTotal() {
+      // Lengan Pendek
       const sQ = Number(document.getElementById('qty-s').value) || 0;
       const mQ = Number(document.getElementById('qty-m').value) || 0;
       const lQ = Number(document.getElementById('qty-l').value) || 0;
@@ -622,33 +673,55 @@
       const xl3Q = Number(document.getElementById('qty-3xl').value) || 0;
       const xl4Q = Number(document.getElementById('qty-4xl').value) || 0;
 
-      const sxlQ = sQ + mQ + lQ + xlQ;
+      // Lengan Panjang
+      const lsQ = Number(document.getElementById('lqty-s').value) || 0;
+      const lmQ = Number(document.getElementById('lqty-m').value) || 0;
+      const llQ = Number(document.getElementById('lqty-l').value) || 0;
+      const lxlQ = Number(document.getElementById('lqty-xl').value) || 0;
+      const lxxlQ = Number(document.getElementById('lqty-xxl').value) || 0;
+      const lxl3Q = Number(document.getElementById('lqty-3xl').value) || 0;
+      const lxl4Q = Number(document.getElementById('lqty-4xl').value) || 0;
+
+      const shortTotal = sQ + mQ + lQ + xlQ + xxlQ + xl3Q + xl4Q;
+      const longTotal = lsQ + lmQ + llQ + lxlQ + lxxlQ + lxl3Q + lxl4Q;
+
+      const sxlQ = (sQ + mQ + lQ + xlQ) + (lsQ + lmQ + llQ + lxlQ);
+      const totXxlQ = xxlQ + lxxlQ;
+      const tot3xlQ = xl3Q + lxl3Q;
+      const tot4xlQ = xl4Q + lxl4Q;
+
       const sxlP = Number(document.getElementById('price-sxl').value) || 0;
       const xxlP = Number(document.getElementById('price-xxl').value) || 0;
       const xl3P = Number(document.getElementById('price-3xl').value) || 0;
       const xl4P = Number(document.getElementById('price-4xl').value) || 0;
+      const longAddonP = Number(document.getElementById('price-long-addon').value) || 0;
 
       const extra = Number(document.getElementById('order-extra').value) || 0;
       const paid = Number(document.getElementById('order-paid').value) || 0;
 
       const sxlSub = sxlQ * sxlP;
-      const xxlSub = xxlQ * xxlP;
-      const xl3Sub = xl3Q * xl3P;
-      const xl4Sub = xl4Q * xl4P;
+      const xxlSub = totXxlQ * xxlP;
+      const xl3Sub = tot3xlQ * xl3P;
+      const xl4Sub = tot4xlQ * xl4P;
+      const longAddonSub = longTotal * longAddonP;
 
-      const totalQty = sxlQ + xxlQ + xl3Q + xl4Q;
-      const total = sxlSub + xxlSub + xl3Sub + xl4Sub + extra;
+      const totalQty = shortTotal + longTotal;
+      const total = sxlSub + xxlSub + xl3Sub + xl4Sub + longAddonSub + extra;
       const sisa = Math.max(0, total - paid);
 
+      document.getElementById('badge-short-total').textContent = `${shortTotal} pcs`;
+      document.getElementById('badge-long-total').textContent = `${longTotal} pcs`;
       document.getElementById('badge-sxl').textContent = `${sxlQ} pcs`;
-      document.getElementById('badge-xxl').textContent = `${xxlQ} pcs`;
-      document.getElementById('badge-3xl').textContent = `${xl3Q} pcs`;
-      document.getElementById('badge-4xl').textContent = `${xl4Q} pcs`;
+      document.getElementById('badge-xxl').textContent = `${totXxlQ} pcs`;
+      document.getElementById('badge-3xl').textContent = `${tot3xlQ} pcs`;
+      document.getElementById('badge-4xl').textContent = `${tot4xlQ} pcs`;
+      document.getElementById('badge-long-fee').textContent = `${longTotal} pcs`;
 
       document.getElementById('sub-sxl').textContent = fmtRp(sxlSub);
       document.getElementById('sub-xxl').textContent = fmtRp(xxlSub);
       document.getElementById('sub-3xl').textContent = fmtRp(xl3Sub);
       document.getElementById('sub-4xl').textContent = fmtRp(xl4Sub);
+      document.getElementById('sub-long-addon').textContent = fmtRp(longAddonSub);
 
       document.getElementById('order-total-qty').textContent = `${totalQty} pcs`;
       document.getElementById('order-total-rp').textContent = fmtRp(total);
@@ -656,31 +729,49 @@
 
       return {
         qty: totalQty,
+        shortTotal,
+        longTotal,
+        longAddonPrice: longAddonP,
+        longAddonSub,
         extra,
         paid,
         total,
         sizeBreakdown: { s: sQ, m: mQ, l: lQ, xl: xlQ, xxl: xxlQ, x3l: xl3Q, x4l: xl4Q },
+        longSizeBreakdown: { s: lsQ, m: lmQ, l: llQ, xl: lxlQ, xxl: lxxlQ, x3l: lxl3Q, x4l: lxl4Q },
         sizes: {
           sxl: { qty: sxlQ, price: sxlP },
-          xxl: { qty: xxlQ, price: xxlP },
-          x3l: { qty: xl3Q, price: xl3P },
-          x4l: { qty: xl4Q, price: xl4P }
+          xxl: { qty: totXxlQ, price: xxlP },
+          x3l: { qty: tot3xlQ, price: xl3P },
+          x4l: { qty: tot4xlQ, price: xl4P }
         }
       };
     }
 
+    function formatSingleBreakdown(b) {
+      if (!b) return '';
+      const arr = [];
+      if (b.s > 0) arr.push(`S:${b.s}`);
+      if (b.m > 0) arr.push(`M:${b.m}`);
+      if (b.l > 0) arr.push(`L:${b.l}`);
+      if (b.xl > 0) arr.push(`XL:${b.xl}`);
+      if (b.xxl > 0) arr.push(`XXL:${b.xxl}`);
+      if (b.x3l > 0) arr.push(`3XL:${b.x3l}`);
+      if (b.x4l > 0) arr.push(`4XL:${b.x4l}`);
+      return arr.join(' | ');
+    }
+
     function formatSizeBreakdownText(o) {
-      if (o.sizeBreakdown) {
-        const b = o.sizeBreakdown;
-        const arr = [];
-        if (b.s > 0) arr.push(`S:${b.s}`);
-        if (b.m > 0) arr.push(`M:${b.m}`);
-        if (b.l > 0) arr.push(`L:${b.l}`);
-        if (b.xl > 0) arr.push(`XL:${b.xl}`);
-        if (b.xxl > 0) arr.push(`XXL:${b.xxl}`);
-        if (b.x3l > 0) arr.push(`3XL:${b.x3l}`);
-        if (b.x4l > 0) arr.push(`4XL:${b.x4l}`);
-        return arr.length ? arr.join(' | ') : '-';
+      const shortStr = formatSingleBreakdown(o.sizeBreakdown);
+      const longStr = formatSingleBreakdown(o.longSizeBreakdown);
+
+      if (shortStr && longStr) {
+        return `Pendek (${shortStr}) • Panjang (${longStr})`;
+      }
+      if (longStr) {
+        return `Panjang (${longStr})`;
+      }
+      if (shortStr) {
+        return shortStr;
       }
       if (o.sizes) {
         const arr = [];
@@ -713,6 +804,11 @@
         detail: document.getElementById('order-detail').value.trim(),
         design: currentDesignData,
         sizeBreakdown: calc.sizeBreakdown,
+        longSizeBreakdown: calc.longSizeBreakdown,
+        shortTotal: calc.shortTotal,
+        longTotal: calc.longTotal,
+        longAddonPrice: calc.longAddonPrice,
+        longAddonSub: calc.longAddonSub,
         sizes: calc.sizes,
         qty: calc.qty,
         extra: calc.extra,
@@ -750,7 +846,11 @@
       document.getElementById('order-form').reset();
       document.getElementById('order-edit-id').value = '';
       document.getElementById('order-date').value = todayISO();
-      ['qty-s','qty-m','qty-l','qty-xl','qty-xxl','qty-3xl','qty-4xl','price-sxl','price-xxl','price-3xl','price-4xl','order-extra','order-paid'].forEach(id => {
+      [
+        'qty-s','qty-m','qty-l','qty-xl','qty-xxl','qty-3xl','qty-4xl',
+        'lqty-s','lqty-m','lqty-l','lqty-xl','lqty-xxl','lqty-3xl','lqty-4xl',
+        'price-sxl','price-xxl','price-3xl','price-4xl','price-long-addon','order-extra','order-paid'
+      ].forEach(id => {
         document.getElementById(id).value = 0;
       });
       document.getElementById('order-submit-btn').textContent = 'Simpan Order';
@@ -789,10 +889,20 @@
         document.getElementById('qty-4xl').value = o.sizes?.x4l?.qty || 0;
       }
 
+      const lb = o.longSizeBreakdown || {};
+      document.getElementById('lqty-s').value = lb.s || 0;
+      document.getElementById('lqty-m').value = lb.m || 0;
+      document.getElementById('lqty-l').value = lb.l || 0;
+      document.getElementById('lqty-xl').value = lb.xl || 0;
+      document.getElementById('lqty-xxl').value = lb.xxl || 0;
+      document.getElementById('lqty-3xl').value = lb.x3l || 0;
+      document.getElementById('lqty-4xl').value = lb.x4l || 0;
+
       document.getElementById('price-sxl').value = o.sizes?.sxl?.price || o.price || 0;
       document.getElementById('price-xxl').value = o.sizes?.xxl?.price || 0;
       document.getElementById('price-3xl').value = o.sizes?.x3l?.price || 0;
       document.getElementById('price-4xl').value = o.sizes?.x4l?.price || 0;
+      document.getElementById('price-long-addon').value = o.longAddonPrice || 0;
 
       document.getElementById('order-extra').value = o.extra || 0;
       document.getElementById('order-paid').value = o.paid || 0;
@@ -819,15 +929,20 @@
       const area = document.getElementById('print-area');
       const title = document.getElementById('doc-modal-title');
       const b = o.sizeBreakdown || { s: 0, m: 0, l: o.sizes?.sxl?.qty || o.qty || 0, xl: 0, xxl: o.sizes?.xxl?.qty || 0, x3l: o.sizes?.x3l?.qty || 0, x4l: o.sizes?.x4l?.qty || 0 };
+      const lb = o.longSizeBreakdown || { s: 0, m: 0, l: 0, xl: 0, xxl: 0, x3l: 0, x4l: 0 };
+      const shortTot = o.shortTotal ?? (b.s + b.m + b.l + b.xl + b.xxl + b.x3l + b.x4l);
+      const longTot = o.longTotal ?? (lb.s + lb.m + lb.l + lb.xl + lb.xxl + lb.x3l + lb.x4l);
+      const longSub = o.longAddonSub ?? (longTot * (o.longAddonPrice || 0));
 
       if (type === 'nota') {
         title.textContent = `Nota Ringkas - ${o.invoice}`;
-        area.className = 'bg-white shadow-sm border border-slate-200 rounded-lg p-5 w-full max-w-[320px] font-mono text-xs text-slate-800';
+        area.className = 'bg-white shadow-sm border border-slate-200 rounded-lg p-5 w-full max-w-[330px] font-mono text-xs text-slate-800';
         let itemsHtml = '';
         if (o.sizes?.sxl?.qty > 0) itemsHtml += `<div class="flex justify-between"><span>${o.category} S-XL (${o.sizes.sxl.qty}x)</span><span>${fmtRp(o.sizes.sxl.qty * o.sizes.sxl.price)}</span></div>`;
         if (o.sizes?.xxl?.qty > 0) itemsHtml += `<div class="flex justify-between"><span>${o.category} XXL (${o.sizes.xxl.qty}x)</span><span>${fmtRp(o.sizes.xxl.qty * o.sizes.xxl.price)}</span></div>`;
         if (o.sizes?.x3l?.qty > 0) itemsHtml += `<div class="flex justify-between"><span>${o.category} 3XL (${o.sizes.x3l.qty}x)</span><span>${fmtRp(o.sizes.x3l.qty * o.sizes.x3l.price)}</span></div>`;
         if (o.sizes?.x4l?.qty > 0) itemsHtml += `<div class="flex justify-between"><span>${o.category} 4XL (${o.sizes.x4l.qty}x)</span><span>${fmtRp(o.sizes.x4l.qty * o.sizes.x4l.price)}</span></div>`;
+        if (longSub > 0) itemsHtml += `<div class="flex justify-between"><span>+Lengan Panjang (${longTot}x)</span><span>${fmtRp(longSub)}</span></div>`;
         if (o.extra > 0) itemsHtml += `<div class="flex justify-between"><span>Tambahan</span><span>${fmtRp(o.extra)}</span></div>`;
 
         area.innerHTML = `
@@ -859,6 +974,7 @@
         if (o.sizes?.xxl?.qty > 0) rows += `<tr><td class="p-2 border">${o.category} (XXL)</td><td class="p-2 border text-center">${o.sizes.xxl.qty}</td><td class="p-2 border text-right">${fmtRp(o.sizes.xxl.price)}</td><td class="p-2 border text-right">${fmtRp(o.sizes.xxl.qty * o.sizes.xxl.price)}</td></tr>`;
         if (o.sizes?.x3l?.qty > 0) rows += `<tr><td class="p-2 border">${o.category} (3XL)</td><td class="p-2 border text-center">${o.sizes.x3l.qty}</td><td class="p-2 border text-right">${fmtRp(o.sizes.x3l.price)}</td><td class="p-2 border text-right">${fmtRp(o.sizes.x3l.qty * o.sizes.x3l.price)}</td></tr>`;
         if (o.sizes?.x4l?.qty > 0) rows += `<tr><td class="p-2 border">${o.category} (4XL)</td><td class="p-2 border text-center">${o.sizes.x4l.qty}</td><td class="p-2 border text-right">${fmtRp(o.sizes.x4l.price)}</td><td class="p-2 border text-right">${fmtRp(o.sizes.x4l.qty * o.sizes.x4l.price)}</td></tr>`;
+        if (longSub > 0) rows += `<tr><td class="p-2 border">Tambahan Lengan Panjang</td><td class="p-2 border text-center">${longTot}</td><td class="p-2 border text-right">${fmtRp(o.longAddonPrice || 0)}</td><td class="p-2 border text-right">${fmtRp(longSub)}</td></tr>`;
         if (o.extra > 0) rows += `<tr><td class="p-2 border" colspan="3">Biaya Tambahan Lainnya</td><td class="p-2 border text-right">${fmtRp(o.extra)}</td></tr>`;
 
         area.innerHTML = `
@@ -917,10 +1033,11 @@
             <div class="col-span-2"><span class="text-xs text-slate-500 block">Detail Spesifikasi / Catatan</span><strong>${o.detail || '-'}</strong></div>
           </div>
           <div class="mb-4">
-            <p class="text-xs font-bold uppercase text-slate-600 mb-1.5">Rekapan Jumlah Per Size</p>
+            <p class="text-xs font-bold uppercase text-slate-600 mb-1.5">Rekapan Jumlah Per Size (Pendek & Panjang)</p>
             <table class="w-full text-sm text-center border-collapse">
               <thead class="bg-slate-800 text-white text-xs">
                 <tr>
+                  <th class="p-2 border text-left">Jenis Lengan</th>
                   <th class="p-2 border">S</th>
                   <th class="p-2 border">M</th>
                   <th class="p-2 border">L</th>
@@ -928,19 +1045,42 @@
                   <th class="p-2 border">XXL</th>
                   <th class="p-2 border">3XL</th>
                   <th class="p-2 border">4XL</th>
-                  <th class="p-2 border bg-blue-700">TOTAL</th>
+                  <th class="p-2 border bg-blue-700">SUBTOTAL</th>
                 </tr>
               </thead>
-              <tbody class="font-bold text-base">
+              <tbody>
                 <tr>
-                  <td class="p-2.5 border">${b.s || 0}</td>
-                  <td class="p-2.5 border">${b.m || 0}</td>
-                  <td class="p-2.5 border">${b.l || 0}</td>
-                  <td class="p-2.5 border">${b.xl || 0}</td>
-                  <td class="p-2.5 border">${b.xxl || 0}</td>
-                  <td class="p-2.5 border">${b.x3l || 0}</td>
-                  <td class="p-2.5 border">${b.x4l || 0}</td>
-                  <td class="p-2.5 border bg-blue-50 text-blue-700">${o.qty}</td>
+                  <td class="p-2 border text-left font-medium">Lengan Pendek</td>
+                  <td class="p-2 border">${b.s || 0}</td>
+                  <td class="p-2 border">${b.m || 0}</td>
+                  <td class="p-2 border">${b.l || 0}</td>
+                  <td class="p-2 border">${b.xl || 0}</td>
+                  <td class="p-2 border">${b.xxl || 0}</td>
+                  <td class="p-2 border">${b.x3l || 0}</td>
+                  <td class="p-2 border">${b.x4l || 0}</td>
+                  <td class="p-2 border font-bold bg-slate-50">${shortTot}</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border text-left font-medium text-indigo-800">Lengan Panjang</td>
+                  <td class="p-2 border">${lb.s || 0}</td>
+                  <td class="p-2 border">${lb.m || 0}</td>
+                  <td class="p-2 border">${lb.l || 0}</td>
+                  <td class="p-2 border">${lb.xl || 0}</td>
+                  <td class="p-2 border">${lb.xxl || 0}</td>
+                  <td class="p-2 border">${lb.x3l || 0}</td>
+                  <td class="p-2 border">${lb.x4l || 0}</td>
+                  <td class="p-2 border font-bold bg-indigo-50 text-indigo-800">${longTot}</td>
+                </tr>
+                <tr class="font-bold bg-blue-50 text-blue-900">
+                  <td class="p-2 border text-left">TOTAL PER SIZE</td>
+                  <td class="p-2 border">${(b.s || 0) + (lb.s || 0)}</td>
+                  <td class="p-2 border">${(b.m || 0) + (lb.m || 0)}</td>
+                  <td class="p-2 border">${(b.l || 0) + (lb.l || 0)}</td>
+                  <td class="p-2 border">${(b.xl || 0) + (lb.xl || 0)}</td>
+                  <td class="p-2 border">${(b.xxl || 0) + (lb.xxl || 0)}</td>
+                  <td class="p-2 border">${(b.x3l || 0) + (lb.x3l || 0)}</td>
+                  <td class="p-2 border">${(b.x4l || 0) + (lb.x4l || 0)}</td>
+                  <td class="p-2 border bg-blue-600 text-white">${o.qty}</td>
                 </tr>
               </tbody>
             </table>
@@ -961,6 +1101,10 @@
       const o = orders.find(x => x.id === activeDocMeta.id);
       if (!o) return;
       const sisa = Math.max(0, o.total - o.paid);
+      const lb = o.longSizeBreakdown || { s: 0, m: 0, l: 0, xl: 0, xxl: 0, x3l: 0, x4l: 0 };
+      const longTot = o.longTotal ?? (lb.s + lb.m + lb.l + lb.xl + lb.xxl + lb.x3l + lb.x4l);
+      const longSub = o.longAddonSub ?? (longTot * (o.longAddonPrice || 0));
+
       const lines = [
         `*${activeDocMeta.type.toUpperCase()} - ${o.invoice}*`,
         `Tanggal: ${o.date}`,
@@ -975,6 +1119,7 @@
         if (o.sizes?.xxl?.qty > 0) lines.push(`XXL: ${o.sizes.xxl.qty} x ${fmtRp(o.sizes.xxl.price)} = ${fmtRp(o.sizes.xxl.qty * o.sizes.xxl.price)}`);
         if (o.sizes?.x3l?.qty > 0) lines.push(`3XL: ${o.sizes.x3l.qty} x ${fmtRp(o.sizes.x3l.price)} = ${fmtRp(o.sizes.x3l.qty * o.sizes.x3l.price)}`);
         if (o.sizes?.x4l?.qty > 0) lines.push(`4XL: ${o.sizes.x4l.qty} x ${fmtRp(o.sizes.x4l.price)} = ${fmtRp(o.sizes.x4l.qty * o.sizes.x4l.price)}`);
+        if (longSub > 0) lines.push(`+Lengan Panjang: ${longTot} x ${fmtRp(o.longAddonPrice || 0)} = ${fmtRp(longSub)}`);
         if (o.extra > 0) lines.push(`Tambahan: ${fmtRp(o.extra)}`);
         lines.push(`----------------------`);
         lines.push(`*Total: ${fmtRp(o.total)}*`);
