@@ -36,7 +36,7 @@
     <div class="p-4 border-b border-slate-200 flex items-center justify-between md:block">
       <div>
         <h1 id="sidebar-brand" class="text-lg font-bold text-blue-600">Order & HPP Pro</h1>
-        <p class="text-xs text-slate-500">Offline-First + Sync Sheets</p>
+        <p class="text-xs text-slate-500">Offline-First + Auto Sync Sheets</p>
       </div>
       <button onclick="toggleMobileMenu()" class="md:hidden text-sm px-3 py-1 border rounded-lg text-slate-600">Menu</button>
     </div>
@@ -521,13 +521,13 @@
               <input type="url" id="sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
               <div class="flex items-center gap-2 text-xs text-slate-600 pt-1">
                 <input type="checkbox" id="sheets-auto-sync" />
-                <label for="sheets-auto-sync">Auto-Sync otomatis ke Google Sheets setiap simpan/hapus data</label>
+                <label for="sheets-auto-sync">Auto-Sync (Auto-Pull saat dibuka & Auto-Push saat simpan/hapus)</label>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="saveSheetsConfig()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-medium">Simpan URL</button>
               <button type="button" onclick="pushToSheets(false)" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium">⬆️ Kirim ke Sheets (Push)</button>
-              <button type="button" onclick="pullFromSheets()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium">⬇️ Tarik dari Sheets (Pull)</button>
+              <button type="button" onclick="pullFromSheets(false)" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium">⬇️ Tarik dari Sheets (Pull)</button>
             </div>
             <p id="sheets-msg" class="text-xs text-slate-500">Status: Belum disinkronkan di sesi ini.</p>
           </div>
@@ -750,7 +750,7 @@
       alert('Identitas usaha berhasil disimpan!');
     });
 
-    // --- GOOGLE SHEETS SYNC ---
+    // --- GOOGLE SHEETS SYNC (AUTO-PUSH & AUTO-PULL) ---
     function loadSheetsConfig() {
       document.getElementById('sheets-url').value = sheetsConfig.url || '';
       document.getElementById('sheets-auto-sync').checked = !!sheetsConfig.autoSync;
@@ -800,19 +800,21 @@
       }
     }
 
-    async function pullFromSheets() {
+    async function pullFromSheets(silent = false) {
       const url = (document.getElementById('sheets-url').value || sheetsConfig.url || '').trim();
       if (!url) {
-        alert('Masukkan URL Web App Google Apps Script terlebih dahulu.');
+        if (!silent) alert('Masukkan URL Web App Google Apps Script terlebih dahulu.');
         return;
       }
-      setSyncStatus('Menarik data dari Sheets...', false);
+      if (!silent) setSyncStatus('Menarik data dari Sheets...', false);
       try {
         const res = await fetch(url);
         const data = await res.json();
         if (data.status === 'empty') {
-          setSyncStatus('Sheets masih kosong', false);
-          alert('Data di Google Sheets masih kosong. Silakan Push data terlebih dahulu.');
+          if (!silent) {
+            setSyncStatus('Sheets masih kosong', false);
+            alert('Data di Google Sheets masih kosong. Silakan Push data terlebih dahulu.');
+          }
           return;
         }
         if (data.orders) orders = data.orders;
@@ -823,11 +825,11 @@
         loadBrandForm();
         renderAll();
         const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        setSyncStatus(`Data diperbarui (${jam})`, false);
-        alert('Data berhasil ditarik dari Google Sheets!');
+        setSyncStatus(`Tersinkron (${jam})`, false);
+        if (!silent) alert('Data berhasil ditarik dari Google Sheets!');
       } catch (err) {
         setSyncStatus('Gagal tarik data', true);
-        alert('Gagal menarik data dari Google Sheets. Pastikan Web App di-deploy dengan akses "Siapa saja (Anyone)".');
+        if (!silent) alert('Gagal menarik data dari Google Sheets. Pastikan Web App di-deploy dengan akses "Siapa saja (Anyone)".');
       }
     }
 
@@ -1675,6 +1677,18 @@
     calcOrderTotal();
     calcHPP();
     renderAll();
+
+    // Auto-Pull otomatis saat aplikasi dibuka
+    if (sheetsConfig.url && sheetsConfig.autoSync) {
+      pullFromSheets(true);
+    }
+
+    // Auto-Pull otomatis saat kembali ke tab/aplikasi
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && sheetsConfig.url && sheetsConfig.autoSync) {
+        pullFromSheets(true);
+      }
+    });
   </script>
 </body>
 </html>
